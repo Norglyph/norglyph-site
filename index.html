@@ -303,7 +303,7 @@ form.enq h3, .details h3 { margin: 0; font-size: 11px; font-weight: 400; letter-
       <div class="grid2">
         <div class="item person">
           <h3>Carlos Reyes</h3><span class="role">Creative Director</span>
-          <p>Carlos works across communication strategy, art direction, and design, guiding projects from concept through production. His experience includes consulting for the World Bank Group since 2016, alongside publication work for government institutions and NGOs in the Dominican Republic. His practice spans research communication, editorial design, brand development, and creative production.</p>
+          <p>Carlos brings more than two decades of experience to communication strategy, art direction, and design. He began his career in the Dominican Republic and has consulted for the World Bank Group since 2016. His editorial work spans several reports for the United Nations Environment Programme, including GEO-7. His practice encompasses research communication, editorial design, brand development, and AI-assisted creative production.</p>
         </div>
         <div class="item person">
           <h3>Gabriel Lora</h3><span class="role">Senior Communication Designer</span>
@@ -665,7 +665,15 @@ function placeLabel(){
   if (g && g.front) o = Math.max(0, Math.min(1, (1.5 - g.dist) / 0.2));
   if (!g || !o) { hideLabel(); return; }
   if (g !== labelFor) fillLabel(g);
-  const side = g.x >= cx ? 1 : -1;
+  // Labels prefer the right side. A pin on the left half may label on the left, but only in the space
+  // above the intro text, so the label never covers it. Washington DC (long label) always goes right.
+  const top = headerH() + 12, bot = H - 72;
+  let side = (g.x >= cx || g.key === 'WDC') ? 1 : -1, leftMax = Infinity;
+  if (side < 0) {
+    const lead = introEl.querySelector('.lead'), lr = lead && lead.getBoundingClientRect();
+    if (lr && lr.height) leftMax = lr.top - 20;
+    if (leftMax - (labelEl.offsetHeight || 40) + 8 < top + 8) { side = 1; leftMax = Infinity; }
+  }
   const colX = cx + side * (R + 40);
   const room = side > 0 ? W - 24 - colX - 8 : colX - 8 - 24;
   const useCap = compact || room < 120;
@@ -675,8 +683,7 @@ function placeLabel(){
   if (useCap) { labelEl.classList.remove('left'); lineEl.style.opacity = 0; knotEl.style.opacity = 0; return; }
   labelEl.classList.toggle('left', side < 0);
   const lh = labelEl.offsetHeight || 40;
-  const top = headerH() + 12, bot = H - 72;
-  const y = Math.max(top + 8, Math.min(bot - lh + 8, g.y));
+  const y = Math.max(top + 8, Math.min(Math.min(bot, leftMax) - lh + 8, g.y));
   const ex = cx + side * (R + 18);
   let dx = g.x - cx, dy = g.y - cy; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
   lineEl.setAttribute('points', `${g.x + dx*8},${g.y + dy*8} ${ex},${y} ${colX - side*6},${y}`);
