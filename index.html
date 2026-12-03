@@ -362,6 +362,8 @@ for (const p of projects) {
   }
   byKey.get(key).items.push(p); p.group = byKey.get(key);
 }
+// extra pins without Index entries (work outside the World Bank data)
+groups.push({ key: 'UNEP', items: [], lat: -1.29, lon: 36.82, place: 'Nairobi', code: 'KEN', sub: '', note: 'United Nations Environment Programme' });
 const coarse = window.matchMedia('(pointer: coarse)').matches;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hintEl = document.getElementById('hint');
@@ -656,7 +658,7 @@ let labelFor = null, inCap = false;
 function fillLabel(g){
   labelFor = g;
   const n = g.items.length;
-  labelEl.innerHTML = `<span>${g.code ? esc(g.code) : (g.sub ? esc(g.sub) : '')}</span><span class="pl">${esc(g.place)}</span><span class="hint">${n} project${n > 1 ? 's' : ''}${g.key === 'WDC' ? ' · global work, World Bank HQ' : ''}</span>`;
+  labelEl.innerHTML = `<span>${g.code ? esc(g.code) : (g.sub ? esc(g.sub) : '')}</span><span class="pl">${esc(g.place)}</span><span class="hint">${g.note ? esc(g.note) : `${n} project${n > 1 ? 's' : ''}${g.key === 'WDC' ? ' · global work, World Bank HQ' : ''}`}</span>`;
 }
 function hideLabel(){ labelEl.style.opacity = 0; lineEl.style.opacity = 0; knotEl.style.opacity = 0; document.body.classList.remove('has-label'); }
 function placeLabel(){
@@ -672,7 +674,7 @@ function placeLabel(){
   if (side < 0) {
     const lead = introEl.querySelector('.lead'), lr = lead && lead.getBoundingClientRect();
     if (lr && lr.height) leftMax = lr.top - 20;
-    if (leftMax - (labelEl.offsetHeight || 40) + 8 < top + 8) { side = 1; leftMax = Infinity; }
+    if (leftMax - (labelEl.offsetHeight || 40) + 8 < top + 8 || labelEl.offsetWidth > cx - R - 40 - 32) { side = 1; leftMax = Infinity; }
   }
   const colX = cx + side * (R + 40);
   const room = side > 0 ? W - 24 - colX - 8 : colX - 8 - 24;
